@@ -1,0 +1,28 @@
+[
+  {
+    "id": "efficientnetb0",
+    "display_name": "EfficientNetB0 Apple Model",
+    "architecture": "efficientnetb0_weights",
+    "path": "results_efficientnetb0/efficientnetb0_best_tf",
+    "labels_path": "model/labels.json",
+    "image_size": [
+      224,
+      224
+    ],
+    "preprocess_mode": "none",
+    "gradcam_layer": ""
+  },
+  {
+    "id": "mobilenetv2",
+    "display_name": "MobileNetV2 Apple Model",
+    "architecture": "mobilenetv2_weights",
+    "path": "checkpoints/mobilenetv2_best.weights.h5",
+    "labels_path": "model/labels.json",
+    "image_size": [
+      224,
+      224
+    ],
+    "preprocess_mode": "none",
+    "gradcam_layer": ""
+  }
+]

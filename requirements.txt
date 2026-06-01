@@ -1,0 +1,8 @@
+Flask==3.0.3
+gunicorn==22.0.0
+tensorflow==2.10.1
+numpy==1.23.5
+Pillow==10.3.0
+python-dotenv==1.0.1
+Werkzeug==3.0.3
+h5py==3.7.0

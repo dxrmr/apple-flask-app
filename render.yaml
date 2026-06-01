@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: apple-flask-inference
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MODEL_REGISTRY_PATH
+        value: model/model_registry.json
+      - key: ENABLE_GRADCAM
+        value: true
+      - key: MAX_CONTENT_LENGTH_MB
+        value: 8

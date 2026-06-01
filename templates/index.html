@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Apple Freshness Detection{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div>
+        <p class="eyebrow">Deep Learning Inference</p>
+        <h1>Apple Freshness Detection</h1>
+        <p class="hero-copy">
+            Upload an apple image and classify it as fresh or rotten. You can also click a specific spot on the preview image before prediction to run a local-region check.
+        </p>
+    </div>
+    <div class="status-pill {{ 'ready' if model_ready else 'not-ready' }}">
+        {{ 'Model ready' if model_ready else 'Model missing' }}
+    </div>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <section class="messages">
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </section>
+    {% endif %}
+{% endwith %}
+
+<section class="setup-card">
+    <h2>Current model setup</h2>
+    <div class="setup-grid">
+        <div>
+            <span class="setup-label">Selected model</span>
+            <strong>{{ selected_model_name }}</strong>
+        </div>
+        <div>
+            <span class="setup-label">Input size</span>
+            <strong>{{ image_size[0] }} × {{ image_size[1] }}</strong>
+        </div>
+        <div>
+            <span class="setup-label">Architecture</span>
+            <strong>{{ architecture }}</strong>
+        </div>
+        <div>
+            <span class="setup-label">Preprocessing</span>
+            <strong>{{ preprocess_mode }}</strong>
+        </div>
+        <div>
+            <span class="setup-label">Grad-CAM layer</span>
+            <strong>{{ gradcam_layer }}</strong>
+        </div>
+    </div>
+
+    {% if not model_ready %}
+        <p class="setup-warning">
+            Missing required model files: <code>{{ required_files }}</code>. Copy the weights from your notebook project, or update <code>model/model_registry.json</code>.
+        </p>
+    {% endif %}
+</section>
+
+<section class="grid-layout">
+    <section class="panel upload-panel">
+        <h2>Upload image</h2>
+        <form method="POST" enctype="multipart/form-data" id="prediction-form">
+            <label class="field-label" for="model-id">Model</label>
+            <select id="model-id" name="model_id" class="select-input">
+                {% for model in model_options %}
+                    <option value="{{ model.id }}" {% if model.id == selected_model_id %}selected{% endif %}>
+                        {{ model.display_name }}{% if not model.model_ready %} — missing file{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label class="drop-zone" for="image-input">
+                <input id="image-input" type="file" name="image" accept="image/png,image/jpeg,image/webp" required>
+                <span class="upload-icon">🍎</span>
+                <span class="drop-title">Choose an apple image</span>
+                <span class="drop-subtitle">PNG, JPG, JPEG, or WEBP</span>
+            </label>
+
+            <input type="hidden" name="focus_x" id="focus-x">
+            <input type="hidden" name="focus_y" id="focus-y">
+
+            <div id="preview-wrap" class="preview-wrap hidden">
+                <p class="hint">Optional: click the spot you want to inspect locally.</p>
+                <div class="preview-frame">
+                    <img id="image-preview" alt="Selected apple preview">
+                    <span id="focus-marker" class="focus-marker hidden"></span>
+                </div>
+                <button type="button" class="secondary-button" id="clear-focus">Clear local point</button>
+            </div>
+
+            <button class="primary-button" type="submit">Predict apple freshness</button>
+        </form>
+    </section>
+
+    <section class="panel result-panel">
+        <h2>Result</h2>
+
+        {% if prediction %}
+            <div class="result-header {{ prediction|lower }}">
+                <span class="result-label">{{ prediction|capitalize }}</span>
+                <span class="result-confidence">{{ confidence_percent }}%</span>
+            </div>
+
+            <div class="probability-list">
+                {% for item in probabilities %}
+                    <div class="probability-item">
+                        <div class="probability-topline">
+                            <span>{{ item.label|capitalize }}</span>
+                            <span>{{ item.percent }}%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ item.percent }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span>Prediction output will appear here.</span>
+            </div>
+        {% endif %}
+    </section>
+</section>
+
+{% if image_url or gradcam_url or local_prediction %}
+<section class="visual-grid">
+    {% if image_url %}
+        <article class="panel visual-card">
+            <h2>Uploaded image</h2>
+            <img src="{{ image_url }}" alt="Uploaded apple image">
+        </article>
+    {% endif %}
+
+    {% if gradcam_url %}
+        <article class="panel visual-card">
+            <h2>Standard Grad-CAM</h2>
+            <img src="{{ gradcam_url }}" alt="Grad-CAM result">
+            <p class="caption">Warmer areas contributed more strongly to the predicted class.</p>
+        </article>
+    {% endif %}
+
+    {% if local_prediction %}
+        <article class="panel visual-card">
+            <h2>Local region analysis</h2>
+            {% if local_crop_url %}
+                <img src="{{ local_crop_url }}" alt="Selected local crop">
+            {% endif %}
+            <div class="local-result {{ local_prediction|lower }}">
+                <span>{{ local_prediction|capitalize }}</span>
+                <strong>{{ local_confidence_percent }}%</strong>
+            </div>
+            <div class="probability-list compact">
+                {% for item in local_probabilities %}
+                    <div class="probability-item">
+                        <div class="probability-topline">
+                            <span>{{ item.label|capitalize }}</span>
+                            <span>{{ item.percent }}%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ item.percent }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </article>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

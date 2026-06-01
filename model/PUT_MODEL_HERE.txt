@@ -1,0 +1,14 @@
+This Flask app is currently configured for the exact weights referenced in tester_final.ipynb.
+
+Place the EfficientNetB0 checkpoint files here instead:
+  ../results_efficientnetb0/efficientnetb0_best_tf.index
+  ../results_efficientnetb0/efficientnetb0_best_tf.data-00000-of-00001
+
+Place the MobileNetV2 weights here instead:
+  ../checkpoints/mobilenetv2_best.weights.h5
+
+The actual active configuration is in:
+  model/model_registry.json
+
+You only need to put a full .keras model in this model/ folder if you later change
+the registry architecture to full_keras_model.
